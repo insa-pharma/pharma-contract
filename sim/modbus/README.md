@@ -7,6 +7,8 @@ Remplace les Arduino pendant le développement : sert la table du [contrat §1](
 | `ptylink.py` | deux ports série virtuels reliés (ce que l'un écrit, l'autre le lit) |
 | `sim_modbus.py` | les nœuds : registres, mesures qui évoluent, pannes, interface HTTP de contrôle |
 | `test_sim_modbus.py` | test du simulateur en trames brutes, croisé avec `pymodbus` |
+| `test_arduino_contract.py` | **test de conformité d'un Arduino** : joue la passerelle (maître) et vérifie le contrat §1, contre le simulateur comme contre la vraie carte |
+| `selftest_arduino_contract.py` | vérifie le test de conformité lui-même contre le simulateur : il doit accepter un nœud sain et refuser chaque panne (lancé par la CI) |
 
 Dépendances : `pip install pyserial` (et `pymodbus` pour le croisement facultatif du test).
 
@@ -47,6 +49,31 @@ Nœuds par défaut (`--node ADRESSE:SERIE[:nopressure]`, répétable) : `1:4096`
 | `/__pir?slave=2&value=1` | détecteur de mouvement actif |
 | `/__reset_config?slave=1` | l'Arduino « redémarre » : registres de maintien aux valeurs par défaut (cas `config_drift`) |
 | `/__state` | état de tous les nœuds |
+
+## Test de conformité d'un Arduino
+
+Pour la personne Arduino : ce script remplace la passerelle tant que le poller n'existe pas. Il joue le maître Modbus et dit si la carte respecte le contrat. Le **même** test passe contre le simulateur, ce qui prouve qu'il est juste.
+
+```bash
+pip install pyserial
+python3 test_arduino_contract.py --port /dev/ttyUSB0 --slave 1                       # Linux, macOS (/dev/tty.usb…)
+python3 test_arduino_contract.py --port COM3 --slave 1                               # Windows
+python3 test_arduino_contract.py --port /dev/ttyUSB0 --slave 1 --expect-serial 4096 --pir
+python3 test_arduino_contract.py --port /dev/ttyUSB0 --slave 1 --duration 3600       # recette : 1 h sans erreur
+```
+
+**Ce qu'il vérifie :** lecture des registres 0 à 8 en une requête ; valeurs plausibles quand `sensor_ok = 1` ; numéro de série non nul (et égal à `--expect-serial`) ; écriture FC06 et FC16 relues ; la séquence avance et l'uptime ne recule pas ; `temp_alarm` suit les seuils écrits (le test place les seuils de part et d'autre de la température du moment) ; une trame au CRC faux est ignorée ; détecteur de mouvement en FC02 (obligatoire avec `--pir`). `--fresh` vérifie aussi les valeurs par défaut juste après un redémarrage.
+
+**Deux niveaux :** `ÉCHEC` = le contrat n'est pas respecté (sortie 1). `avert` = comportement Modbus standard que le contrat ne fixe pas encore : exception 03 pour une période 0, exception 02 pour une adresse inexistante, exception 01 pour une fonction inconnue, capteur en panne sans valeurs invalides. À trancher ensemble avant le gel du contrat.
+
+**Le test écrit les registres de maintien** (période à 1 s, seuils), puis remet les valeurs lues au départ.
+
+**Conseils pour le matériel :**
+- Sans adaptateur RS485, on peut d'abord tester par le câble USB de l'Arduino (mêmes trames à 9600 bauds 8N1) ; seule la gestion de la direction du transceiver RS485 manque.
+- Ouvrir le port USB redémarre la plupart des Arduino : le test attend 2 s (`--settle`). Avec un adaptateur USB-RS485, `--settle 0` suffit.
+- Un adaptateur qui renvoie l'écho de ce qu'il émet fera échouer la lecture : à vérifier sur le matériel.
+
+**Vérifier le test lui-même** (aucun matériel) : `python3 selftest_arduino_contract.py` lance le simulateur, puis le test dans 12 situations, saines et en panne.
 
 ## Limites à connaître
 

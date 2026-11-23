@@ -19,3 +19,6 @@ jobs:
       - name: Simulateur Modbus
         working-directory: sim/modbus
         run: python test_sim_modbus.py
+      - name: Test de conformité Arduino (contre le simulateur)
+        working-directory: sim/modbus
+        run: python selftest_arduino_contract.py

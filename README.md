@@ -31,7 +31,10 @@ python3 contrat/schemas/test_pollers.py
 python3 contrat/lorawan/truck_frame.py      # régénère truck_vectors.json
 node contrat/lorawan/test_codec.js          # Node.js requis
 python3 sim/modbus/test_sim_modbus.py
+python3 sim/modbus/selftest_arduino_contract.py   # le test de conformité Arduino, vérifié contre le simulateur
 ```
+
+Pour tester une vraie carte Arduino : [`sim/modbus/README.md`](sim/modbus/README.md), section « Test de conformité d'un Arduino ».
 
 Le test de la caméra demande de lancer le mock avant (voir [`sim/cam/README.md`](sim/cam/README.md)).
 

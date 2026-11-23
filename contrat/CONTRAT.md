@@ -195,7 +195,7 @@ Le RPi5 **tire** le flux (la caméra n'est jamais jointe depuis l'extérieur).
 
 | Composant | Propriétaire | Produit | Consomme | Mock fourni (profil `sim`) | Test d'acceptation |
 |---|---|---|---|---|---|
-| Arduino + shield | personne Arduino | registres Modbus (§1) | — | nœuds RTU simulés [`sim/modbus/`](../sim/modbus) | le poller lit les 9 registres sans erreur pendant 1 h |
+| Arduino + shield | personne Arduino | registres Modbus (§1) | — | nœuds RTU simulés [`sim/modbus/`](../sim/modbus) | [`test_arduino_contract.py`](../sim/modbus/test_arduino_contract.py) conforme, puis 1 h d'endurance sans erreur (`--duration 3600`) |
 | Poller Modbus, bus MQTT, `tb-bridge` | RPi5 | messages §2, §3 | §1 | — | messages valides au schéma, coupure internet rejouée sans doublon |
 | ESP32 camion | 2 personnes mobilité | trames §4 | — | `sim-truck` (rejoue un trajet GPS) | les octets sont identiques à `truck_vectors.json` |
 | Passerelle LoRa (forwarder) et ingestion LoRaWAN | RPi5 ; hébergement de ChirpStack et de `lora-ingest` : serveur **[à confirmer]** | `truck/telemetry` sur le bus central | §4 | uplinks injectés dans ChirpStack | 23 mesures de test reconstituées, pas de doublon |

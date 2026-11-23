@@ -72,9 +72,16 @@ Si le numéro de série lu (registres 7–8) ne correspond pas à celui attendu 
 
 ## 6. Tester sans la passerelle
 
-Un faux **maître**, c'est ce qu'il te faut pour tester ton esclave. Dans l'autre sens, nous avons déjà un faux esclave (`sim/modbus/`) qui sert à tester la passerelle. Pour toi, le moyen le plus simple est d'utiliser n'importe quel client Modbus RTU (par exemple `pymodbus`, ou un utilitaire comme `mbpoll`) branché sur l'adaptateur USB-RS485, en lisant les registres d'entrée 0 à 8 de l'esclave 1 : la requête brute est `01 04 00 00 00 09 30 0C`.
+Un faux **maître** joue la passerelle à ta place : [`sim/modbus/test_arduino_contract.py`](../sim/modbus/test_arduino_contract.py). Branche l'Arduino (adaptateur USB-RS485, ou simplement son câble USB pour commencer) et lance :
 
-Critère « terminé » côté Arduino : une lecture des 9 registres renvoie des valeurs cohérentes avec les unités et les sentinelles du tableau ci-dessus, et les écritures sur les registres de maintien changent bien le comportement de `temp_alarm`.
+```bash
+pip install pyserial
+python3 sim/modbus/test_arduino_contract.py --port /dev/ttyUSB0 --slave 1
+```
+
+Il lit les 9 registres, vérifie les valeurs, écrit et relit les réglages, contrôle que `temp_alarm` suit les seuils, puis remet tes réglages d'origine. Chaque ligne dit `ok`, `ÉCHEC` (contrat non respecté) ou `avert` (point Modbus standard encore à trancher ensemble). Le détail est dans [`sim/modbus/README.md`](../sim/modbus/README.md).
+
+Critère « terminé » côté Arduino : le test répond `CONFORME`, puis tient une heure sans erreur avec `--duration 3600`. Pour un essai à la main, la requête brute de lecture est `01 04 00 00 00 09 30 0C`.
 
 ## 7. Sécurité (pourquoi ce n'est pas un détail)
 
