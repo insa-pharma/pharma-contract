@@ -1,0 +1,4 @@
+# Sur le Raspberry Pi, install.sh utilise les paquets apt (python3-cryptography, python3-spidev, python3-gpiozero, python3-lgpio).
+# Sur un autre ordinateur (auto-test et rejeu de trames uniquement) :
+cryptography>=41
+pytest>=7

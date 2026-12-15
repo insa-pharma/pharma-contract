@@ -1,0 +1,7 @@
+keys.env
+keys_firmware.h
+*.env
+!keys.env.example
+logs/
+__pycache__/
+.pytest_cache/
